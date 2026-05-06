@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Compound interest calculator</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dividend Reinvestment Calculator</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3a8a, #0f172a);
+            color: #e2e8f0;
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 800px;
+            margin: 40px auto;
+            background: rgba(15, 23, 42, 0.95);
+            border-radius: 16px;
+            box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.3);
+            padding: 32px;
+        }
+        h1 { text-align: center; color: #60a5fa; margin-bottom: 8px; }
+        .subtitle { text-align: center; color: #94a3b8; margin-bottom: 32px; }
+        
+        .input-group {
+            margin-bottom: 18px;
+        }
+        label {
+            display: block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            color: #94a3b8;
+        }
+        input, select {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #334155;
+            border-radius: 8px;
+            background: #1e2937;
+            color: #f1f5f9;
+            font-size: 1.05rem;
+        }
+        input:focus, select:focus {
+            outline: none;
+            border-color: #60a5fa;
+        }
+        
+        .buttons {
+            display: flex;
+            gap: 12px;
+            margin: 28px 0;
+        }
+        button {
+            flex: 1;
+            padding: 14px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .btn-calculate { background: #3b82f6; color: white; }
+        .btn-calculate:hover { background: #2563eb; }
+        .btn-clear { background: #64748b; color: white; }
+        .btn-clear:hover { background: #475569; }
+
+        .results {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .card {
+            background: #1e2937;
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid #334155;
+        }
+        .card h3 {
+            margin: 0 0 16px 0;
+            color: #60a5fa;
+            text-align: center;
+        }
+        .value {
+            font-size: 1.8rem;
+            font-weight: bold;
+            text-align: center;
+            margin: 12px 0;
+        }
+        .drip { border-color: #22c55e; }
+        .cash { border-color: #f59e0b; }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        th, td {
+            padding: 10px;
+            text-align: right;
+            border-bottom: 1px solid #334155;
+        }
+        th { text-align: left; color: #94a3b8; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Dividend Reinvestment Calculator</h1>
+        <p class="subtitle">Compare DRIP vs Taking Cash Dividends</p>
+
+        <div class="input-group">
+            <label>Current Shares</label>
+            <input type="number" id="shares" step="0.000001" value="1000">
+        </div>
+        <div class="input-group">
+            <label>Current Share Price ($)</label>
+            <input type="number" id="price" step="0.01" value="50">
+        </div>
+        <div class="input-group">
+            <label>Annual Dividend per Share ($)</label>
+            <input type="number" id="dividend" step="0.01" value="2.00">
+        </div>
+        <div class="input-group">
+            <label>Payout Frequency</label>
+            <select id="frequency">
+                <option value="4">Quarterly</option>
+                <option value="1">Yearly</option>
+                <option value="12">Monthly</option>
+            </select>
+        </div>
+        <div class="input-group">
+            <label>Dividend Growth Rate (% per year)</label>
+            <input type="number" id="divGrowth" step="0.1" value="5" placeholder="e.g. 5 for 5%">
+        </div>
+        <div class="input-group">
+            <label>Share Price Appreciation (% per year)</label>
+            <input type="number" id="priceGrowth" step="0.1" value="7" placeholder="Optional - leave 0 if none">
+        </div>
+        <div class="input-group">
+            <label>Number of Years</label>
+            <input type="number" id="years" step="1" value="10" min="1" max="50">
+        </div>
+
+        <div class="buttons">
+            <button class="btn-calculate" onclick="calculate()">Calculate</button>
+            <button class="btn-clear" onclick="clearForm()">Clear</button>
+        </div>
+
+        <div id="results" style="display: none;">
+            <div class="results">
+                <!-- DRIP Card -->
+                <div class="card drip">
+                    <h3>With Dividend Reinvestment (DRIP)</h3>
+                    <div class="value" id="dripFinalValue">$0</div>
+                    <table>
+                        <tr><th>Final Shares</th><td id="dripShares">0</td></tr>
+                        <tr><th>Total Dividends Reinvested</th><td id="dripTotalDiv">$0</td></tr>
+                        <tr><th>Final Portfolio Value</th><td id="dripValue">$0</td></tr>
+                        <tr><th>Total Gain</th><td id="dripGain" style="color:#22c55e">$0</td></tr>
+                    </table>
+                </div>
+
+                <!-- Cash Card -->
+                <div class="card cash">
+                    <h3>Taking Cash Dividends (No Reinvestment)</h3>
+                    <div class="value" id="cashFinalValue">$0</div>
+                    <table>
+                        <tr><th>Final Shares</th><td id="cashShares">0</td></tr>
+                        <tr><th>Cumulative Cash Received</th><td id="cashDiv">$0</td></tr>
+                        <tr><th>Final Portfolio Value</th><td id="cashValue">$0</td></tr>
+                        <tr><th>Total Gain</th><td id="cashGain" style="color:#f59e0b">$0</td></tr>
+                    </table>
+                </div>
+            </div>
+
+            <div style="margin-top: 24px; text-align: center; font-size: 0.95rem; color: #94a3b8;">
+                <strong>Advantage of DRIP:</strong> <span id="advantage">$0</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function calculate() {
+            let shares = parseFloat(document.getElementById('shares').value) || 0;
+            let price = parseFloat(document.getElementById('price').value) || 0;
+            let annualDiv = parseFloat(document.getElementById('dividend').value) || 0;
+            let frequency = parseFloat(document.getElementById('frequency').value);
+            let divGrowth = parseFloat(document.getElementById('divGrowth').value) / 100 || 0;
+            let priceGrowth = parseFloat(document.getElementById('priceGrowth').value) / 100 || 0;
+            let years = parseFloat(document.getElementById('years').value) || 1;
+
+            if (shares <= 0 || price <= 0 || annualDiv <= 0) {
+                alert("Please enter valid positive values for shares, price, and dividend.");
+                return;
+            }
+
+            let dripShares = shares;
+            let totalDivReinvested = 0;
+            let cashDivTotal = 0;
+
+            const periodsPerYear = frequency;
+            const periods = years * periodsPerYear;
+
+            for (let period = 1; period <= periods; period++) {
+                // Calculate dividend for this period
+                const yearsElapsed = (period - 1) / periodsPerYear;
+                const currentDivPerShare = annualDiv * Math.pow(1 + divGrowth, yearsElapsed);
+                const divPerPeriod = currentDivPerShare / periodsPerYear;
+
+                const dividendThisPeriod = dripShares * divPerPeriod;
+
+                // DRIP path
+                if (dividendThisPeriod > 0) {
+                    totalDivReinvested += dividendThisPeriod;
+                    const currentPrice = price * Math.pow(1 + priceGrowth, yearsElapsed);
+                    dripShares += dividendThisPeriod / currentPrice;
+                }
+
+                // Cash path
+                cashDivTotal += dividendThisPeriod;
+            }
+
+            const finalYear = years;
+            const finalPrice = price * Math.pow(1 + priceGrowth, finalYear);
+
+            // DRIP Results
+            const dripFinalValue = dripShares * finalPrice;
+            const dripInitialValue = shares * price;
+            const dripGain = dripFinalValue - dripInitialValue;
+
+            // Cash Results
+            const cashFinalValue = shares * finalPrice;
+            const cashGain = (cashFinalValue - dripInitialValue) + cashDivTotal;
+
+            // Display
+            document.getElementById('dripShares').textContent = dripShares.toLocaleString('en-US', {minimumFractionDigits: 4, maximumFractionDigits: 4});
+            document.getElementById('dripTotalDiv').textContent = '$' + totalDivReinvested.toFixed(2);
+            document.getElementById('dripValue').textContent = '$' + dripFinalValue.toFixed(2);
+            document.getElementById('dripGain').textContent = '$' + dripGain.toFixed(2);
+
+            document.getElementById('cashShares').textContent = shares.toLocaleString('en-US', {minimumFractionDigits: 2});
+            document.getElementById('cashDiv').textContent = '$' + cashDivTotal.toFixed(2);
+            document.getElementById('cashValue').textContent = '$' + cashFinalValue.toFixed(2);
+            document.getElementById('cashGain').textContent = '$' + cashGain.toFixed(2);
+
+            document.getElementById('advantage').textContent = 
+                '$' + (dripFinalValue - cashFinalValue).toFixed(2) + ' extra from compounding';
+
+            document.getElementById('results').style.display = 'block';
+        }
+
+        function clearForm() {
+            document.getElementById('results').style.display = 'none';
+            // Optionally reset inputs to defaults
+        }
+    </script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
